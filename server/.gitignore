@@ -1,0 +1,14 @@
+# dependencies
+node_modules/
+
+# database 
+*.db
+
+.env
+.env.*
+
+# all logs
+*.log
+npm-debug.log*
+
+.vscode/
