@@ -4,7 +4,7 @@ In this project the main objectives are to develop and implement an open-source 
 
 I will have 2 separate implementations; I will create 2 branches off the main branch. The first branch will demonstrate SQL injection, XSS vulnerabilities (e.g., Reflected, Stored and DOM based), it will be named ‘insecure’, I will then have a secure implementation of the Pastebin on a branch named ‘secure’ that patches all these vulnerabilities 
 
-I will apply mitigations/solutions within the secure branch to clearly demonstrate understanding of these vulnerabilities, also providing detailed explanations within the branches README.md and within this report. The project is required to contain Cross site requested forgery token, proper session management, Use of security headers, and robust logging and monitoring incorporated in the application. 
+I will apply mitigations/solutions within the secure branch to clearly demonstrate understanding of these vulnerabilities, also providing detailed explanations within the branches README.md and within this report. The project is required to contain Cross site requested forgery token, proper session management, Use of robust logging and monitoring incorporated in the application. 
 
 As mentioned briefly, the aim of this project is not to demonstrate building web applications or UI/UX designing but testing my understanding of secure programming concepts. I will have a public Github repository with both variations of the code. The readme will have detailed setup steps, and I plan to use git issues & git project to demonstrate project planning and implementation.  
 
