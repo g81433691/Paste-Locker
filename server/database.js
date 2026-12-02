@@ -1,0 +1,93 @@
+const Database = require("better-sqlite3");
+const path = require("path");
+const MAX_PASTE_BYTES = 1 * 1024 * 1024;//1mb
+const DEFAULT_VISIBILITY = "unlisted";
+const DB_PATH = path.join(__dirname, "paste-locker.db");//will be created on initialization TODO: add setup section to readme
+
+function initDatabase() {
+  const db = new Database(DB_PATH);
+  db.exec("CREATE TABLE IF NOT EXISTS users (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+    "username TEXT NOT NULL UNIQUE," +
+    "password TEXT NOT NULL," +
+    "created_at TEXT NOT NULL DEFAULT (datetime('now'))" +
+    ");" +
+    "CREATE TABLE IF NOT EXISTS pastes (" +
+    "id TEXT NOT NULL PRIMARY KEY," +
+    "content TEXT NOT NULL," +
+    "owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE," +
+    "visibility TEXT NOT NULL DEFAULT '" + DEFAULT_VISIBILITY + "'," +
+    "created_at TEXT NOT NULL DEFAULT (datetime('now'))" +
+    ");" +
+    "CREATE INDEX IF NOT EXISTS idx_pastes_owner ON pastes(owner_id);"
+  ); // need to add logging table 
+  return db;
+}
+
+function createPaste(db, { content, owner_id, visibility = DEFAULT_VISIBILITY }) {
+  const bytes = Buffer.byteLength(content, "utf8");
+  if (bytes > MAX_PASTE_BYTES) {
+    throw new Error("Paste is " + Math.ceil(bytes / 1024) + " KiloByte. Maximum is 1 MegaByteB.");
+  }
+
+  const id = shortId();
+
+  return db.prepare("INSERT INTO pastes (id, content, owner_id, visibility) VALUES (?, ?, ?, ?)")
+    .run(id, content, owner_id, visibility);
+}
+
+function getPaste(db, pasteId) {
+  const row = db.prepare("SELECT * FROM pastes WHERE id = ?").get(pasteId);
+  if (!row) return null;
+  return row;
+}
+
+function listPastes(db, userId) {
+  if (userId) {
+    return db.prepare(
+      "SELECT * FROM pastes " +
+      "WHERE visibility = 'public' OR owner_id = ? " +
+      "ORDER BY created_at DESC LIMIT 100"
+    ).all(userId);
+  }
+
+  return db.prepare(
+    "SELECT * FROM pastes " +
+    "WHERE visibility = 'public' " + //
+    "ORDER BY created_at DESC LIMIT 100"
+  ).all();
+}
+
+function deletePaste(db, pasteId) {
+  return db.prepare("DELETE FROM pastes WHERE id = ?").run(pasteId);
+}
+
+function createUser(db, { username, password }) {
+  const stmt = db.prepare("INSERT INTO users (username, password) VALUES (?, ?)");
+  return stmt.run(username, password);
+}
+
+function getUser(db, username) {
+  return db.prepare("SELECT * FROM users WHERE username = ?").get(username);
+}
+
+function shortId(length = 6) {
+  // Used for the pastes URL.
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let id = "";
+  for (let i = 0; i < length; i++) {
+    id += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return id;
+}
+
+module.exports = {
+  initDatabase,
+  createPaste,
+  getPaste,
+  listPastes,
+  deletePaste,
+  createUser,
+  getUser,
+  shortId,
+};
