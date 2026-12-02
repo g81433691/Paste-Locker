@@ -2,7 +2,7 @@
 
 In this project the main objectives are to develop and implement an open-source web application that will use node and express. I will use SQLite for local storage for simplicity and keep the UI quite simple. 
 
-I will have 2 separate implementations; I will create 2 branches off the main branch. The first branch will demonstrate SQL injection, XSS vulnerabilities (e.g., Reflected, Stored and DOM based), it will be named ‘insecure.I will then have a secure implementation of the Pastebin on a branch named ‘secure’ that patches all these vulnerabilities 
+I will have 2 separate implementations; I will create 2 branches off the main branch. The first branch will demonstrate SQL injection, XSS vulnerabilities (e.g., Reflected, Stored and DOM based), it will be named ‘insecure’, I will then have a secure implementation of the Pastebin on a branch named ‘secure’ that patches all these vulnerabilities 
 
 I will apply mitigations/solutions within the secure branch to clearly demonstrate understanding of these vulnerabilities, also providing detailed explanations within the branches README.md and within this report. The project is required to contain Cross site requested forgery token, proper session management, Use of security headers, and robust logging and monitoring incorporated in the application. 
 
@@ -10,7 +10,7 @@ As mentioned briefly, the aim of this project is not to demonstrate building web
 
 ## Project Requirments 
 
-Definition: Paste-locker is a Pastebin, it stores unformatted plaintext. Does not store images or files or other documents. It will be retrieved with a short unique URL. The default visibility of a paste will be set to unlisted so a link will need to be shared by the owner to access it, so publishing is a choice not the default. The expiry of a paste will be set upon its generation. 
+Definition: Paste-locker is a Pastebin; it stores unformatted plaintext. Does not store images or files or other documents. It will be retrieved with a short unique URL. The default visibility of a paste will be set to private, so publishing is a choice not the default.
  
 Within scope: 
 
@@ -20,19 +20,19 @@ Within scope:
 
     - The end user can make a paste 
 
-    - The end user can view their own or other public pastes. 
+    - The end user can view their own pastes. 
 
-    - The end user can delete their own paste 
+    - The end user can view public pastes. 
 
-    - The end user can search for pastes 
+    - The end user can delete their own paste. 
 
     - The end user can not view other unpermitted pastes 
 
-    - The end user can set an expiry on the paste upon creation 
+    - The end user can set visibility on the paste upon creation 
 
 **Out of scope**: 
 
-    - It will not format or render anything, it is going to be a simple plain text field for a paste, it will not render HTML or markdown. 
+    - It will not format or render anything; it is going to be a simple plain text field for a paste; it will not render HTML or markdown. 
 
     - There will be no document uploads (Images or files) 
 
@@ -52,13 +52,9 @@ Within scope:
 
     - The web application will allow an authorised user to view a paste via a URL. 
 
-    - The web application will offer the user the ability to edit paste. 
-
     - The web application will allow the owner to delete their own paste. 
 
-    - The web application will offer administrators the ability to delete pastes 
-
-    - The web application will allow users to browse public pastes that are unexpired, 
+    - The web application will allow users to browse public pastes that are on the homescreen 
 
 ## Non-Functional Requirements: 
 
@@ -70,7 +66,7 @@ Within scope:
 
     - Traffic capacity: The web application should be able to support 70 concurrent users and store up to 50,000 pastes.  
 
-    - Expiry: The expiration date is set upon paste creation and will no longer be accesible and removed from storage when the expiry is met. 
+    - Visibility: The visibility type is set upon paste creation and will not be accessible by others. 
 
     - SEO: to be confirmed 
 
