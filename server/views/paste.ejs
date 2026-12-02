@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paste</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <%- include('partial/header') %>
+    
+    <h1>Paste</h1>
+    <pre><%= paste.content %></pre>
+    
+    <% if (user && user.username === paste.owner_id) { %>
+        <form action="/paste/<%= paste.id %>/delete" method="post">
+            <input type="submit" value="Delete">
+        </form>
+    <% } %>
+    
+    <p><a href="/">Back home</a></p>
+    
+    <%- include('partial/footer') %>
+</body>
+</html>

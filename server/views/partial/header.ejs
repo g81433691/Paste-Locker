@@ -1,9 +1,12 @@
 <header>
     <ul class="nav">
-        <li><a href="/" class="<%= activeTab === 'list' ? 'active' : '' %>">Home</a></li>
-        <li><a href="/add" class="<%= activeTab === 'add' ? 'active' : '' %>">Add Page</a></li>
-        <li><a href="/refresh" class="<%= activeTab === 'API' ? 'active' : '' %>">API page</a></li>
-        <li><a href="/login" class="<%= activeTab === 'login' ? 'active' : '' %>">API page</a></li>
-        <li><a href="/register" class="<%= activeTab === 'register' ? 'active' : '' %>">API page</a></li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/add">Add Page</a></li>
+        <% if (user) { %>
+            <li><a href="/logout">Logout</a></li>
+        <% } else { %>
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+        <% } %>
     </ul>
 </header>

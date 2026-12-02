@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Paste</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <%- include('partial/header') %>
+    <!-- might need to move all of the headers out the body for it to match the wireframe -->
+    <h2>Add Paste</h2>
+    
+    <form action="/add" method="post">
+        <p>
+            <label for="content">Paste contents:</label><br>
+            <textarea id="content" name="content" rows="15" cols="80" required></textarea>
+        </p>
+        
+        <p>
+            <label for="visibility">Visibility:</label>
+            <select id="visibility" name="visibility">
+                <option value="private">Private</option>
+                <option value="public">Public</option>
+            </select>
+        </p>
+        
+        <p>
+            <input type="submit" value="Create Paste">
+        </p>
+    </form>
+    
+    <p><a href="/">Back to home</a></p>
+    
+    <%- include('partial/footer') %>
+</body>
+</html>

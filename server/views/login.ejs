@@ -1,18 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Paste-Locker</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paste-Locker - Login</title>
     <link rel="stylesheet" href="/style.css" />
 </head>
-
 <body>
-    <%- include('partial/header', { activeTab: 'list' }) %>
-
-
-        <%- include('partial/footer', { activeTab: 'list' }) %>
+    <%- include('partial/header') %>
+    
+    <h1>Login</h1>
+    
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+    
+    <form action="/login" method="post">
+        <p>
+            <label for="username">Username:</label><br>
+            <input type="text" id="username" name="username" required>
+        </p>
+        
+        <p>
+            <label for="password">Password:</label><br>
+            <input type="password" id="password" name="password" required>
+        </p>
+        
+        <p>
+            <input type="submit" value="Login">
+        </p>
+    </form>
+    
+    <%- include('partial/footer') %>
 </body>
-
 </html>

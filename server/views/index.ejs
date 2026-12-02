@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paste-Locker</title>
     <link rel="stylesheet" href="/style.css" />
 </head>
-
 <body>
-    <%- include('partial/header', { activeTab: 'list' }) %>
-
-
-        <%- include('partial/footer', { activeTab: 'list' }) %>
+    <%- include('partial/header') %>
+    
+    <h1>Recent Public Pastes</h1>
+    
+    <ul>
+    <% for (var i = 0; i < Paste.length; i++) { %>
+        <li><a href="/paste/<%= Paste[i].id %>"><%= Paste[i].content.substring(0, 50) %>...</a></li>
+    <% } %>
+    </ul>
+    
+      <%- include('partial/footer') %>
 </body>
-
 </html>
