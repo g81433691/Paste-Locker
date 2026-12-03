@@ -10,7 +10,7 @@
     <%- include('partial/header') %>
     
     <h1>Login</h1>
-    
+     <!-- GI-02 reflection-based XSS fix: using a fixed, escaped error instead of reflecting submitted creds -->
     <% if (error) { %>
         <p style="color: red;"><%= error %></p>
     <% } %>

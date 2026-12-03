@@ -1,11 +1,13 @@
 const express = require("express");
 const { initDatabase, listPastes, createPaste, createUser, getPaste, getUser, deletePaste } = require("./database");
-const argon2 = require("argon2"); // GI-02 - Secure variation : hashing the passwords with argon2i 
+const argon2 = require("argon2"); // GI-02 - Secure variation : hashing the passwords with argon2
 const db = initDatabase();
 const session = require("express-session");
 const path = require("path");
 const app = express();
 const PORT = 3000;
+
+  // GI-02 fix: the DOM-XSS route and its insecure/js was omitted from this secure build.
 
 //  static files from public 
 app.use(express.static('public'));

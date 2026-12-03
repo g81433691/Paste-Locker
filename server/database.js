@@ -64,6 +64,7 @@ function deletePaste(db, pasteId) {
 }
 
 async function createUser(db, { username, password }) {
+  // GI-02 data exposure fix: hash the password before storing it; never hold onto plaintext passwords.
   const hashedPassword = await argon2.hash(password);
   const stmt = db.prepare("INSERT INTO users (username, password) VALUES (?, ?)");
   return stmt.run(username, hashedPassword);
