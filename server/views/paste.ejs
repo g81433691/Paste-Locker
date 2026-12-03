@@ -10,7 +10,9 @@
     <%- include('partial/header') %>
     
     <h1>Paste</h1>
-    <pre><%= paste.content %></pre>
+    <!-- GI-01: Stored XSS demo -->
+    <!--  stored no sanitization but showed with escaping which is insecure implementation -->
+    <pre><%- paste.content %></pre>
     
     <% if (user && user.username === paste.owner_id) { %>
         <form action="/paste/<%= paste.id %>/delete" method="post">

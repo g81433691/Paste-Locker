@@ -63,8 +63,9 @@ function deletePaste(db, pasteId) {
 }
 
 function createUser(db, { username, password }) {
+  //insecure implementation: here im just storing passwords in plain text (no hashing involved) and no sanitization
   const stmt = db.prepare("INSERT INTO users (username, password) VALUES (?, ?)");
-  return stmt.run(username, password);
+  return stmt.run(username, password); // leave out password hashing pruposefully
 }
 
 function getUser(db, username) {

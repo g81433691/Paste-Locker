@@ -24,6 +24,15 @@ app.use((req, res, next) => {
 app.use(express.urlencoded({ extended: true })); 
 app.set("view engine", "ejs");
 
+//GI-01: SQL Injection demo
+app.get("/search-insecure", (req, res) => {
+  const q = req.query.q;
+  // incsecure implementation:  string concat - vulnerable to SQL injection - attacher builds their own query
+  const sql = `SELECT * FROM pastes WHERE content LIKE '%${q}%'`;
+  const results = db.prepare(sql).all();
+  res.render("index", { Paste: results }); // 
+});
+
 app.get("/", (req, res) => {
   const pastes = listPastes(db, req.session.userId); // public, for everyone
   res.render("index", { Paste: pastes });
@@ -31,6 +40,13 @@ app.get("/", (req, res) => {
 
 app.get("/login", (req, res) => {
   res.render("login", {error: null});
+});
+
+//GI-01: demoing reflected XSS vulnerability in the login directly
+app.post("/login-insecure", (req, res) => {
+  const { username, password } = req.body;
+  // insecure implementation: Direct reflect of input in a response gets rendered here
+  res.send(`<h1>Login results for "${username}"</h1><p>Invalid credentials</p>`);
 });
 
 app.post("/login", (req, res) => {
@@ -119,6 +135,12 @@ app.post("/paste/:id/delete", (req, res) => {
   }
   deletePaste(db, req.params.id);
   res.redirect("/");
+});
+
+// GI-01: demoing DOM-based XSS vulnerabilities jere
+app.get("/dom-xss", (req, res) => {
+  // for this route just serve the page with vulnerable JS for simplicity
+  res.render("dom-xss-page");
 });
 
 app.use(express.static(path.join(__dirname, "..", "public"))) //express for CSS stylesheet 

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DOM XSS Demo</title>
+</head>
+<body>
+    <h1>DOM XSS Demo</h1>
+    <p>This page demos a DOM-based XSS vulnerability</p>
+    
+    <!-- GI-01:demoing DOM based XSS via this ejs page -->
+    <script src="/js/insecure.js"></script>
+    
+<a href="/dom-xss#<script>alert(1)</script>">click me</a><!-- changed to 1-->
+</body>
+</html>
