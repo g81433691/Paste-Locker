@@ -1,5 +1,6 @@
 const Database = require("better-sqlite3");
 const path = require("path");
+const argon2 = require("argon2");
 const MAX_PASTE_BYTES = 1 * 1024 * 1024;//1mb
 const DEFAULT_VISIBILITY = "unlisted";
 const DB_PATH = path.join(__dirname, "paste-locker.db");//will be created on initialization TODO: add setup section to readme
@@ -62,12 +63,14 @@ function deletePaste(db, pasteId) {
   return db.prepare("DELETE FROM pastes WHERE id = ?").run(pasteId);
 }
 
-function createUser(db, { username, password }) {
+async function createUser(db, { username, password }) {
+  const hashedPassword = await argon2.hash(password);
   const stmt = db.prepare("INSERT INTO users (username, password) VALUES (?, ?)");
-  return stmt.run(username, password);
+  return stmt.run(username, hashedPassword);
 }
 
 function getUser(db, username) {
+  // GI-02:keep username fixed so it cannot change the SQL query, using ? to prevent SQL injection
   return db.prepare("SELECT * FROM users WHERE username = ?").get(username);
 }
 

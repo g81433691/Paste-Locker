@@ -10,7 +10,7 @@
     <%- include('partial/header') %>
     
     <h1>Paste</h1>
-    <pre><%= paste.content %></pre>
+    <pre><%= paste.content %></pre> <!---->
     
     <% if (user && user.username === paste.owner_id) { %>
         <form action="/paste/<%= paste.id %>/delete" method="post">

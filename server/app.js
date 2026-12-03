@@ -1,5 +1,6 @@
 const express = require("express");
 const { initDatabase, listPastes, createPaste, createUser, getPaste, getUser, deletePaste } = require("./database");
+const argon2 = require("argon2"); // GI-02 - Secure variation : hashing the passwords with argon2i 
 const db = initDatabase();
 const session = require("express-session");
 const path = require("path");
@@ -33,17 +34,29 @@ app.get("/login", (req, res) => {
   res.render("login", {error: null});
 });
 
-app.post("/login", (req, res) => {
+app.post("/login", async (req, res) => { // added async
   const { username, password } = req.body;
   const user = getUser(db, username);
-  if (!user || user.password !== password) {
+  if (!user) {
     return res.render("login", { 
       error: "Invalid username or password" 
     });
   }
-  req.session.userId = user.id;
-  req.session.username = user.username;
-  res.redirect("/");
+  try {
+    if (await argon2.verify(user.password, password)) {
+      req.session.userId = user.id;
+      req.session.username = user.username;
+      res.redirect("/");
+    } else {
+      return res.render("login", { 
+        error: "Invalid username or password" 
+      });
+    }
+  } catch (err) {
+    return res.render("login", { 
+      error: "Internal server error" 
+    });
+  }
 });
 
 app.get("/register", (req, res) => {
