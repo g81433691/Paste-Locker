@@ -1,5 +1,5 @@
 const express = require("express");
-const { initDatabase, listPastes, createPaste, createUser, getPaste, getUser, deletePaste } = require("./database");
+const { initDatabase, listPastes, createPaste, createUser, getPaste, getUser, deletePaste, logEvent, recentFailures } = require("./database");
 const argon2 = require("argon2"); // GI-02 - Secure variation : hashing the passwords with argon2
 const db = initDatabase();
 const session = require("express-session");
@@ -20,7 +20,7 @@ app.use(session({
 }));
 
 app.use((req, res, next) => {
-  res.locals.user = req.session.userId ? { username: req.session.username } : null;
+  res.locals.user = req.session.userId ? { id: req.session.userId, username: req.session.username } : null;
   next();
 });
 
@@ -40,6 +40,11 @@ app.post("/login", async (req, res) => { // added async
   const { username, password } = req.body;
   const user = getUser(db, username);
   if (!user) {
+    logEvent(db, "LOGIN_FAILURE", "failure", username, "unknown user");
+    if (recentFailures(db, username) >= 5) {
+      console.warn("ALERT: 5+ failed logins for " + username + " in 10 minutes");
+      logEvent(db, "LOGIN_ALERT", "failure", username, "5+ failures in 10 minutes");
+    }
     return res.render("login", { 
       error: "Invalid username or password" 
     });
@@ -48,13 +53,24 @@ app.post("/login", async (req, res) => { // added async
     if (await argon2.verify(user.password, password)) {
       req.session.userId = user.id;
       req.session.username = user.username;
+      logEvent(db, "LOGIN_SUCCESS", "success", username);
       res.redirect("/");
     } else {
+      logEvent(db, "LOGIN_FAILURE", "failure", username, "bad password");
+      if (recentFailures(db, username) >= 5) {
+        console.warn("ALERT: 5+ failed logins for " + username + " in 10 minutes");
+        logEvent(db, "LOGIN_ALERT", "failure", username, "5+ failures in 10 minutes");
+      }
       return res.render("login", { 
         error: "Invalid username or password" 
       });
     }
   } catch (err) {
+    logEvent(db, "LOGIN_ERROR", "failure", username, "verify failed");
+    if (recentFailures(db, username) >= 5) {
+      console.warn("ALERT: 5+ failed logins for " + username + " in 10 minutes");
+      logEvent(db, "LOGIN_ALERT", "failure", username, "5+ failures in 10 minutes");
+    }
     return res.render("login", { 
       error: "Internal server error" 
     });
@@ -65,7 +81,7 @@ app.get("/register", (req, res) => {
   res.render("register", { error: null });
 });
 
-app.post("/register", (req, res) => {
+app.post("/register", async (req, res) => {
   const { username, password } = req.body;
   if (!username || !password) {
     return res.render("register", { 
@@ -88,7 +104,8 @@ app.post("/register", (req, res) => {
       error: "Password must be at least 6 characters long" 
     });
   }
-  createUser(db, {username, password});
+  await createUser(db, {username, password});
+  logEvent(db, "REGISTER", "success", username);
   res.redirect("/login");
 });
 
@@ -105,6 +122,7 @@ app.post("/add", (req, res) => {
     owner_id: req.session.userId,
     visibility: visibility // pass through straight
   });
+  logEvent(db, "PASTE_CREATE", "success", req.session.username, "id=" + req.params.id);
   res.redirect("/");
 });
 
@@ -114,15 +132,23 @@ app.get("/paste/:id", (req, res) => {
     return res.status(404).send("Paste not found");
   }
   if (paste.visibility === "private" && paste.owner_id !== req.session.userId) {
+    logEvent(db, "PASTE_DENIED", "denied", req.session.username, "id=" + req.params.id);
     return res.status(404).send("Paste not found");
   }
   res.render("paste", { paste });
 });
 
 app.get("/logout", (req, res) => {
-  req.session.destroy(() => res.redirect("/"));
+  const who = req.session.username;
+  req.session.destroy(() => {
+    logEvent(db, "LOGOUT", "success", who);
+    res.redirect("/");
+  });
 });
 
+app.post("/paste/:id/delete", (req, res) => {
+  if (!req.session.userId) return res.redirect("/login");
+  const paste = getPaste(db, req.params.id);
 app.post("/paste/:id/delete", (req, res) => {
   if (!req.session.userId) return res.redirect("/login");
   const paste = getPaste(db, req.params.id);
@@ -133,6 +159,28 @@ app.post("/paste/:id/delete", (req, res) => {
     return res.status(404).send("Paste not found");
   }
   deletePaste(db, req.params.id);
+  logEvent(db, "PASTE_DELETE", "success", req.session.username, "id=" + req.params.id);
+  res.redirect("/");
+});
+
+app.get("/logs", (req, res) => {
+  if (!req.session.userId) return res.redirect("/login");
+  const rows = db.prepare("SELECT * FROM audit_log ORDER BY id DESC LIMIT 50").all();
+  const text = rows.map(r =>
+    `${r.created_at}  ${r.event}  ${r.outcome}  user=${r.username || "-"}  ${r.detail || ""}`
+  ).join("\n");
+  res.type("text/plain").send(text || "No events logged yet.");
+});
+
+app.use(express.static(path.join(__dirname, "..", "public"))) //express for CSS stylesheet 
+  if (!paste) {
+    return res.status(404).send("Paste not found");
+  }
+  if (paste.owner_id !== req.session.userId) {
+    return res.status(404).send("Paste not found");
+  }
+  deletePaste(db, req.params.id);
+  logEvent(db, "PASTE_DELETE", "success", req.session.username, "id=" + req.params.id);
   res.redirect("/");
 });
 

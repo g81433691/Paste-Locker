@@ -20,8 +20,17 @@ function initDatabase() {
     "visibility TEXT NOT NULL DEFAULT '" + DEFAULT_VISIBILITY + "'," +
     "created_at TEXT NOT NULL DEFAULT (datetime('now'))" +
     ");" +
-    "CREATE INDEX IF NOT EXISTS idx_pastes_owner ON pastes(owner_id);"
-  ); // need to add logging table 
+    "CREATE INDEX IF NOT EXISTS idx_pastes_owner ON pastes(owner_id);" +
+    // GI-03: security events. WHEN = created_at, WHO = username, WHAT = event/detail.
+    "CREATE TABLE IF NOT EXISTS audit_log (" +
+      "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+      "created_at TEXT NOT NULL DEFAULT (datetime('now'))," + // UTC, like the slide says
+      "event TEXT NOT NULL," +
+      "outcome TEXT NOT NULL," +
+      "username TEXT," +
+      "detail TEXT" +
+    ");"
+  ); 
   return db;
 }
 
@@ -85,6 +94,27 @@ function shortId(length = 6) {
   return id;
 }
 
+function logEvent(db, event, outcome, username = null, detail = null) {
+  // GI-03: log the event, never the secret (no passwords, session IDs or toks)
+  const line = `${event} ${outcome} user=${username || "-"} ${detail || ""}`;
+  if (outcome === "success") {
+    console.log(line);        
+  } else {
+    console.warn(line);     
+  }
+  db.prepare("INSERT INTO audit_log (event, outcome, username, detail) VALUES (?, ?, ?, ?)")
+    .run(event, outcome, username, detail);
+}
+
+function recentFailures(db, username, minutes = 10) {
+  const row = db.prepare(
+    "SELECT COUNT(*) AS n FROM audit_log " +
+    "WHERE event = 'LOGIN_FAILURE' AND username = ? " +
+    "AND created_at >= datetime('now', ?)"
+  ).get(username, "-" + minutes + " minutes");
+  return row.n;
+}
+
 module.exports = {
   initDatabase,
   createPaste,
@@ -94,4 +124,6 @@ module.exports = {
   createUser,
   getUser,
   shortId,
+  logEvent,
+  recentFailures,
 };

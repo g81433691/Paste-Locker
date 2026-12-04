@@ -8,15 +8,17 @@
 </head>
 <body>
     <%- include('partial/header') %>
-    
-    <h1>Recent Public Pastes</h1>
-    
-    <ul>
-    <% for (var i = 0; i < Paste.length; i++) { %>
-        <li><a href="/paste/<%= Paste[i].id %>"><%= Paste[i].content.substring(0, 50) %>...</a></li>
-    <% } %>
-    </ul>
-    
-      <%- include('partial/footer') %>
+
+    <main>
+        <h1>Recent Public Pastes</h1>
+        
+        <ul>
+        <% for (var i = 0; i < Paste.length; i++) { %>
+            <li><a href="/paste/<%= Paste[i].id %>"><%= Paste[i].content.substring(0, 50) %>...</a></li>
+        <% } %>
+        </ul>
+    </main>
+
+    <%- include('partial/footer') %>
 </body>
 </html>

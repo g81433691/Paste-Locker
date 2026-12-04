@@ -8,19 +8,20 @@
 </head>
 <body>
     <%- include('partial/header') %>
-    
-    <h1>Paste</h1>
-    <pre><%= paste.content %></pre>   <!-- GI-02 stored based XSS fix: EJS escapes the paste content before rendering -->
 
-    
-    <% if (user && user.username === paste.owner_id) { %>
-        <form action="/paste/<%= paste.id %>/delete" method="post">
-            <input type="submit" value="Delete">
-        </form>
-    <% } %>
-    
-    <p><a href="/">Back home</a></p>
-    
+    <main>
+        <h1>Paste</h1>
+        <pre><%= paste.content %></pre>   <!-- GI-02 stored based XSS fix: EJS escapes the paste content before rendering -->
+        
+        <% if (user && user.id === paste.owner_id) { %>
+            <form action="/paste/<%= paste.id %>/delete" method="post">
+                <input type="submit" value="Delete">
+            </form>
+        <% } %>
+        
+        <p><a href="/">Back home</a></p>
+    </main>
+
     <%- include('partial/footer') %>
 </body>
 </html>

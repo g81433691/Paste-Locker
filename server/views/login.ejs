@@ -8,29 +8,31 @@
 </head>
 <body>
     <%- include('partial/header') %>
-    
-    <h1>Login</h1>
-     <!-- GI-02 reflection-based XSS fix: using a fixed, escaped error instead of reflecting submitted creds -->
-    <% if (error) { %>
-        <p style="color: red;"><%= error %></p>
-    <% } %>
-    
-    <form action="/login" method="post">
-        <p>
-            <label for="username">Username:</label><br>
-            <input type="text" id="username" name="username" required>
-        </p>
+
+    <main>
+        <h1>Login</h1>
+        <!-- GI-02 reflection-based XSS fix: using a fixed, escaped error instead of reflecting submitted creds -->
+        <% if (error) { %>
+            <p style="color: red;"><%= error %></p>
+        <% } %>
         
-        <p>
-            <label for="password">Password:</label><br>
-            <input type="password" id="password" name="password" required>
-        </p>
-        
-        <p>
-            <input type="submit" value="Login">
-        </p>
-    </form>
-    
+        <form action="/login" method="post">
+            <p>
+                <label for="username">Username:</label><br>
+                <input type="text" id="username" name="username" required>
+            </p>
+            
+            <p>
+                <label for="password">Password:</label><br>
+                <input type="password" id="password" name="password" required>
+            </p>
+            
+            <p>
+                <input type="submit" value="Login">
+            </p>
+        </form>
+    </main>
+
     <%- include('partial/footer') %>
 </body>
 </html>
