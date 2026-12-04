@@ -10,7 +10,7 @@ const PORT = 3000;
   // GI-02 fix: the DOM-XSS route and its insecure/js was omitted from this secure build.
 
 //  static files from public 
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.use(session({
   secret: process.env.SESSION_SECRET || "dev-only",
@@ -117,13 +117,18 @@ app.get("/add", (req, res) => {
 app.post("/add", (req, res) => {
   if (!req.session.userId) return res.redirect("/login");
   const { content, visibility } = req.body;
-  createPaste(db, {
-    content,
-    owner_id: req.session.userId,
-    visibility: visibility // pass through straight
-  });
-  logEvent(db, "PASTE_CREATE", "success", req.session.username, "id=" + req.params.id);
-  res.redirect("/");
+  try {
+    createPaste(db, {
+      content,
+      owner_id: req.session.userId,
+      visibility: visibility // pass through straight
+    });
+    logEvent(db, "PASTE_CREATE", "success", req.session.username, "id=created");
+    res.redirect("/");
+  } catch (error) {
+    logEvent(db, "PASTE_CREATE_ERROR", "failure", req.session.username, error.message);
+    res.status(400).send(error.message);
+  }
 });
 
 app.get("/paste/:id", (req, res) => {
@@ -149,9 +154,6 @@ app.get("/logout", (req, res) => {
 app.post("/paste/:id/delete", (req, res) => {
   if (!req.session.userId) return res.redirect("/login");
   const paste = getPaste(db, req.params.id);
-app.post("/paste/:id/delete", (req, res) => {
-  if (!req.session.userId) return res.redirect("/login");
-  const paste = getPaste(db, req.params.id);
   if (!paste) {
     return res.status(404).send("Paste not found");
   }
@@ -170,18 +172,6 @@ app.get("/logs", (req, res) => {
     `${r.created_at}  ${r.event}  ${r.outcome}  user=${r.username || "-"}  ${r.detail || ""}`
   ).join("\n");
   res.type("text/plain").send(text || "No events logged yet.");
-});
-
-app.use(express.static(path.join(__dirname, "..", "public"))) //express for CSS stylesheet 
-  if (!paste) {
-    return res.status(404).send("Paste not found");
-  }
-  if (paste.owner_id !== req.session.userId) {
-    return res.status(404).send("Paste not found");
-  }
-  deletePaste(db, req.params.id);
-  logEvent(db, "PASTE_DELETE", "success", req.session.username, "id=" + req.params.id);
-  res.redirect("/");
 });
 
 app.use(express.static(path.join(__dirname, "..", "public"))) //express for CSS stylesheet 
